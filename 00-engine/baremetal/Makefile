@@ -60,8 +60,10 @@ iso: build/BOOTX64_QWEN35.EFI
 	@if [ -z "$(GGUF)" ]; then echo "Usage: make iso GGUF=/path/to/model.gguf [PLE_GGUF=/path/to/ple.gguf] [TARGET=nvidia-ga10x] [ISO_OUT=out.iso]"; exit 1; fi
 	bash qwen35/pack_iso.sh "$(GGUF)" "$(ISO_OUT)" build/BOOTX64_QWEN35.EFI build/GSP.DAT "$(PLE_GGUF)"
 
-build/%.o: $(DRV_DIR)/%.asm $(DRV_DIR)/r610_structs.inc | build
-	nasm -Wall -Werror -f elf64 $< -o $@
+# TARGET_DEFINES selects the target's GSP signature section in radix3.asm; the chip stamp
+# rebuilds these objects when TARGET switches between GA102 and AD102.
+build/%.o: $(DRV_DIR)/%.asm $(DRV_DIR)/r610_structs.inc build/.gsp-chip-$(GSP_CHIP) | build
+	nasm -Wall -Werror $(TARGET_DEFINES) -f elf64 $< -o $@
 
 build/libgpu.so: $(OBJECTS)
 	ld -shared -z noexecstack -o $@ $^
