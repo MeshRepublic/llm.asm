@@ -98,7 +98,7 @@ test-net: build/test_rtl8168h
 
 verify: build/libgpu.so build/native build/test_tiny_c build/native_http_sec test-net
 	build/native "$(FIRMWARE)"
-	PYTHONDONTWRITEBYTECODE=1 python3 tests/verify.py "$(FIRMWARE)" "$(NVIDIA)"
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/verify.py "$(FIRMWARE)" "$(NVIDIA)" "$(TARGET)"
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_tiny_c.py build/test_tiny_c
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_http_security.py build/native_http_sec
 
